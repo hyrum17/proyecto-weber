@@ -1,0 +1,40 @@
+digraph arquitectura {
+  rankdir=TB; fontname="Helvetica"; labelloc=t; fontsize=18;
+  label="LocalHelp - Arquitectura modular (flechas = 'importa a')";
+  node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=12, margin="0.18,0.10"];
+  edge [color="#555555", arrowsize=0.7];
+
+  main [label="main.py\nmenú y flujos de usuario", fillcolor="#FFE9A8"];
+
+  subgraph cluster_mvp { label="NÚCLEO (MVP, Pasos 6 y 7)"; style="rounded,filled"; color="#BBBBBB"; fillcolor="#FBFBF2"; fontname="Helvetica";
+    api [label="api.py\nOpen-Meteo: obtener_coordenadas()\nNone / ConnectionError", fillcolor="#CFE8FF"];
+    ciudad [label="ciudad.py\nclase Ciudad", fillcolor="#F4D0F0"];
+    utils [label="utils.py\ncalcular_distancia, millas,\nVELOCIDAD_AVION / VELOCIDAD_AUTO,\n'X h Y min'", fillcolor="#F4D0F0"];
+    cache [label="cache.py (Paso 8)\nget / set / clear / info\nen memoria", fillcolor="#EEEEEE"];
+  }
+  subgraph cluster_ext { label="EXTENSIONES (Paso 8)"; style="rounded,dashed"; color="#999999"; fontname="Helvetica";
+    clima [label="clima.py\nExtensión 1", fillcolor="#CFE8FF"];
+    divisas [label="divisas.py\nExtensión 2", fillcolor="#CFE8FF"];
+  }
+  subgraph cluster_lh { label="PROPUESTA LOCALHELP (requiere aprobación)"; style="rounded,dashed"; color="#999999"; fontname="Helvetica";
+    recursos [label="recursos.py\nOpenStreetMap", fillcolor="#CFE8FF"];
+    solicitudes [label="solicitudes.py\nJSON", fillcolor="#D8F0D0"];
+    estadisticas [label="estadisticas.py", fillcolor="#D8F0D0"];
+  }
+  config [label="config.py\nentorno / constantes", fillcolor="#EEEEEE"];
+  errores [label="errores.py\nexcepciones propias", fillcolor="#EEEEEE"];
+
+  main -> {api clima divisas recursos solicitudes estadisticas utils ciudad cache errores};
+  clima -> {api config errores};
+  divisas -> {api config errores utils};
+  recursos -> {api config errores utils};
+  estadisticas -> {solicitudes config};
+  solicitudes -> {config errores utils};
+  api -> {cache ciudad config errores utils};
+  ciudad -> utils; utils -> config;
+
+  ext [label="Internet\n(APIs gratuitas sin clave)", shape=ellipse, style=filled, fillcolor="#FFFFFF"];
+  datos [label="data/solicitudes.json", shape=folder, style=filled, fillcolor="#FFFFFF"];
+  api -> ext [style=dashed, color="#2060C0", label="requests.get(timeout=10)"];
+  solicitudes -> datos [style=dashed, color="#208020"];
+}

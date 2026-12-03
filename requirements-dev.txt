@@ -1,0 +1,3 @@
+# Dependencias SOLO para ejecutar las pruebas automatizadas
+-r requirements.txt
+pytest>=8.0

@@ -1,0 +1,14 @@
+digraph clase {
+  rankdir=LR; fontname="Helvetica"; labelloc=t; fontsize=18;
+  label="Clase Ciudad (ciudad.py) - Paso 7";
+  node [fontname="Helvetica", fontsize=11, shape=record, style=filled, fillcolor="#F4F0FF"];
+  edge [fontname="Helvetica", fontsize=10, color="#555555", arrowsize=0.7];
+
+  Ciudad [label="{Ciudad|+ nombre : str\l+ pais : str\l+ latitud : float  (-90 a 90)\l+ longitud : float  (-180 a 180)\l+ codigo_pais, region (opcionales)\l|+ __init__(nombre, pais, latitud, longitud, ...)\l   lanza ValueError si los datos no son válidos\l+ distancia_a(otra_ciudad) : float  (km)\l+ es_mismo_lugar(otra_ciudad) : bool\l+ to_dict() / from_dict(datos)\l+ __str__ / __eq__ / __hash__\l}"];
+  utils [label="{utils.py|calcular_distancia()\l   (fórmula de Haversine)\l}", fillcolor="#EEEEEE"];
+  api [label="{api.py|obtener_coordenadas() \-\> dict o None\l}", fillcolor="#CFE8FF"];
+  main [label="{main.py|Ciudad.from_dict(datos)\lorigen.distancia_a(destino)\lstr(origen), latitud, longitud\l}", fillcolor="#FFE9A8"];
+  Ciudad -> utils [label="distancia_a llama a"];
+  api -> Ciudad [label="valida con"];
+  main -> Ciudad [label="crea y usa"];
+}

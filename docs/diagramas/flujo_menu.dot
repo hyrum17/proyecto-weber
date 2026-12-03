@@ -1,0 +1,30 @@
+digraph menu {
+  rankdir=TB; fontname="Helvetica"; labelloc=t; fontsize=18;
+  label="LocalHelp - Flujo del menú principal";
+  node [fontname="Helvetica", fontsize=12, style="rounded,filled", shape=box, fillcolor="#FFFFFF", margin="0.16,0.09"];
+  edge [color="#555555", arrowsize=0.7, fontname="Helvetica", fontsize=10];
+
+  inicio [label="python main.py", shape=oval, fillcolor="#D8F0D0"];
+  menu [label="Mostrar menú (1-8)\nLeer opción", fillcolor="#FFE9A8"];
+  valida [label="¿Opción 1-8?", shape=diamond];
+  error [label="Mensaje: opción no válida", fillcolor="#FFD0D0"];
+  op [label="Ejecutar la opción\n(ejecutar_operacion)", fillcolor="#CFE8FF"];
+  msg [label="Mostrar resultado\no mensaje claro de error\n(sin trazas técnicas)", fillcolor="#FFF2CC"];
+  salir [label="8. Salir:\nmensaje de despedida", shape=oval, fillcolor="#D8F0D0"];
+
+  inicio -> menu; menu -> valida;
+  valida -> error [label="no"]; error -> menu;
+  valida -> salir [label="8"];
+  valida -> op [label="1-7"];
+  op -> msg [label="éxito, 'cancelar' o error"];
+  msg -> menu [label="SIEMPRE regresa al menú"];
+
+  subgraph cluster_a { label="NÚCLEO (MVP)"; style="rounded,filled"; color="#BBBBBB"; fillcolor="#FBFBF2"; fontname="Helvetica";
+    o1 [label="1 Distancia entre ciudades"]; }
+  subgraph cluster_b { label="EXTENSIONES (Paso 8)"; style="rounded,dashed"; color="#999999"; fontname="Helvetica";
+    o2 [label="2 Clima"]; o3 [label="3 Conversor de monedas"]; }
+  subgraph cluster_c { label="PROPUESTA LOCALHELP (requiere aprobación)"; style="rounded,dashed"; color="#999999"; fontname="Helvetica";
+    o4 [label="4 Recursos comunitarios"]; o5 [label="5 Registrar solicitud"];
+    o6 [label="6 Consultar solicitudes"]; o7 [label="7 Estadísticas + caché"]; }
+  op -> {o1 o2 o3 o4 o5 o6 o7} [style=dotted, arrowhead=none];
+}

@@ -1,0 +1,35 @@
+digraph distancia {
+  rankdir=TB; fontname="Helvetica"; labelloc=t; fontsize=18;
+  label="Opción 1 - Cálculo de distancia entre ciudades";
+  node [fontname="Helvetica", fontsize=11, style="rounded,filled", shape=box, fillcolor="#FFFFFF", margin="0.14,0.08"];
+  edge [color="#555555", arrowsize=0.7, fontname="Helvetica", fontsize=10];
+
+  a [label="Pedir ciudad y país de ORIGEN", fillcolor="#FFE9A8"];
+  v1 [label="¿Vacío, solo espacios\no sin letras?", shape=diamond];
+  e1 [label="Aviso y repetir pregunta", fillcolor="#FFD0D0"];
+  g1 [label="api.obtener_coordenadas()\n(caché -> Open-Meteo)\n-> dict o None", fillcolor="#CFE8FF"];
+  r1 [label="¿Devolvió datos\n(no None)?", shape=diamond];
+  mk [label="Ciudad.from_dict(datos)\nobjeto Ciudad", fillcolor="#F4D0F0"];
+  e2 [label="Aviso: no se encontró la ciudad\nen ese país; repetir", fillcolor="#FFD0D0"];
+  b [label="Pedir ciudad y país de DESTINO\n(misma validación y búsqueda)", fillcolor="#FFE9A8"];
+  same [label="¿Origen = destino?", shape=diamond];
+  e3 [label="Aviso: mismo lugar\npedir otro destino", fillcolor="#FFD0D0"];
+  u [label="Pedir unidad (km / millas)", fillcolor="#FFE9A8"];
+  e4 [label="Unidad no válida\n(abc) y repetir", fillcolor="#FFD0D0"];
+  calc [label="Ciudad.distancia_a() -> utils.calcular_distancia()\nmillas = km x 0.621371\navión = km / VELOCIDAD_AVION\nauto = km / VELOCIDAD_AUTO", fillcolor="#F4D0F0"];
+  ruta [label="Línea ADICIONAL: api.obtener_ruta_terrestre()\n(OSRM, no reemplaza el MVP)", fillcolor="#CFE8FF"];
+  rr [label="¿Hay ruta terrestre\ny el servicio responde?", shape=diamond];
+  auto_ok [label="Tiempo por carretera\n'X h Y min'"];
+  auto_no [label="'No existe ruta' / 'no disponible'\n(se explica el motivo)", fillcolor="#FFF2CC"];
+  out [label="Mostrar RESULTADO DEL CÁLCULO:\norigen, destino, coordenadas, km y millas,\ntiempos, NOTA de línea recta", fillcolor="#D8F0D0"];
+  net [label="Sin Internet / timeout / error HTTP:\nmensaje claro", fillcolor="#FFD0D0"];
+  menu [label="Volver al menú principal", shape=oval, fillcolor="#D8F0D0"];
+
+  a -> v1; v1 -> e1 [label="sí"]; e1 -> a; v1 -> g1 [label="no"];
+  g1 -> r1; r1 -> e2 [label="no"]; e2 -> a; r1 -> mk [label="sí"]; mk -> b;
+  g1 -> net [style=dashed, label="fallo de red"];
+  b -> same; same -> e3 [label="sí"]; e3 -> b; same -> u [label="no"];
+  u -> e4 [label="inválida"]; e4 -> u; u -> calc [label="válida"];
+  calc -> ruta; ruta -> rr; rr -> auto_ok [label="sí"]; rr -> auto_no [label="no"];
+  auto_ok -> out; auto_no -> out; out -> menu; net -> menu;
+}
